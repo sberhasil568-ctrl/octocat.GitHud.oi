@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Psikotes Kerja — Neo-Brutalism</title>
+  <!-- Google Fonts: Space Grotesk & Archivo Black (dengan fallback sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ==========================================================================
+       VARIABEL WARNA & DESAIN NEUBRUTALISM
+       ========================================================================== */
+    :root {
+      --bg-page: #F4F4F0;
+      --bg-card: #FFFFFF;
+      --blue: #2563EB;
+      --blue-dark: #1D4ED8;
+      --blue-light: #DBEAFE;
+      --green: #22C55E;
+      --green-dark: #16A34A;
+      --green-light: #DCFCE7;
+      --red: #EF4444;
+      --red-light: #FEE2E2;
+      --yellow: #FACC15;
+      --black: #000000;
+      --border-w: 3.5px;
+      --shadow: 6px 6px 0px #000000;
+      --shadow-sm: 4px 4px 0px #000000;
+      --shadow-xs: 2px 2px 0px #000000;
+      --font-display: 'Archivo Black', 'Impact', sans-serif;
+      --font-body: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-page);
+      /* Pola titik halus agar latar lebih berkarakter */
+      background-image: radial-gradient(#000000 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      color: var(--black);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       MARQUEE (TEKS BERJALAN)
+       ========================================================================== */
+    .marquee-wrap {
+      background-color: var(--blue);
+      color: #FFFFFF;
+      border-bottom: var(--border-w) solid var(--black);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 10px 0;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+
+    .marquee-wrap.footer-marquee {
+      background-color: var(--black);
+      color: var(--yellow);
+      border-bottom: none;
+      border-top: var(--border-w) solid var(--black);
+      margin-top: auto;
+    }
+
+    .marquee-content {
+      display: inline-block;
+      animation: marquee 22s linear infinite;
+    }
+
+    .marquee-content span {
+      margin-right: 40px;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ==========================================================================
+       LAYOUT UTAMA & KOMPONEN DASAR
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 48px;
+      flex: 1;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      border: 3px solid var(--black);
+      box-shadow: var(--shadow-xs);
+      background-color: var(--yellow);
+      margin-bottom: 14px;
+    }
+
+    .badge.blue { background-color: var(--blue); color: #FFFFFF; }
+    .badge.green { background-color: var(--green); color: var(--black); }
+    .badge.red { background-color: var(--red); color: #FFFFFF; }
+
+    /* ==========================================================================
+       TOMBOL & INTERAKSI NEUBRUTALISM
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 22px;
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow-sm);
+      background-color: #FFFFFF;
+      color: var(--black);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--black);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(4px, 4px);
+      box-shadow: 0px 0px 0px var(--black);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .btn-success {
+      background-color: var(--green);
+      color: var(--black);
+    }
+
+    .btn-danger {
+      background-color: var(--red);
+      color: #FFFFFF;
+    }
+
+    .btn-lg {
+      font-size: 1.15rem;
+      padding: 16px 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-lg:hover:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 3px 3px 0px var(--black);
+    }
+
+    .btn-lg:active:not(:disabled) {
+      transform: translate(6px, 6px);
+      box-shadow: 0px 0px 0px var(--black);
+    }
+
+    /* Input */
+    .input-group {
+      margin: 22px 0;
+    }
+
+    .input-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    .input-text {
+      width: 100%;
+      padding: 14px 16px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow-sm);
+      background-color: #FFFFFF;
+      outline: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .input-text:focus {
+      background-color: var(--blue-light);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--black);
+    }
+
+    /* ==========================================================================
+       HALAMAN INTRO
+       ========================================================================== */
+    .intro-header {
+      background-color: var(--blue);
+      color: #FFFFFF;
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow);
+      padding: 32px 28px;
+      margin-bottom: 24px;
+    }
+
+    .intro-header h1 {
+      font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+      margin-bottom: 12px;
+      text-shadow: 3px 3px 0px var(--black);
+    }
+
+    .intro-header p {
+      font-size: 1.05rem;
+      max-width: 680px;
+      font-weight: 500;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-page);
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-box .value {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      display: block;
+    }
+
+    .stat-box .label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       HALAMAN UJIAN
+       ========================================================================== */
+    .exam-topbar {
+      background-color: var(--blue);
+      color: #FFFFFF;
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .exam-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .question-counter {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+    }
+
+    .timer-box {
+      background-color: var(--yellow);
+      color: var(--black);
+      border: 3px solid var(--black);
+      box-shadow: var(--shadow-xs);
+      padding: 8px 16px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-box.warning {
+      background-color: var(--red);
+      color: #FFFFFF;
+      animation: pulse 0.9s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      height: 18px;
+      background-color: #FFFFFF;
+      border: 3px solid var(--black);
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--green);
+      border-right: 3px solid var(--black);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Grid Soal & Palette Navigasi */
+    .exam-layout {
+      display: grid;
+      grid-template-columns: 1fr 250px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .exam-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Animasi Transisi Soal */
+    .slide-in {
+      animation: slideIn 0.25s ease-out;
+    }
+
+    @keyframes slideIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.99); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background-color: var(--bg-page);
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      font-weight: 600;
+      font-size: 1.02rem;
+      text-align: left;
+      width: 100%;
+    }
+
+    .option-card:hover {
+      background-color: var(--blue-light);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--black);
+    }
+
+    .option-card:active {
+      transform: translate(4px, 4px);
+      box-shadow: 0px 0px 0px var(--black);
+    }
+
+    .option-card.selected {
+      background-color: var(--blue);
+      color: #FFFFFF;
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--black);
+    }
+
+    .option-letter {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      border: 3px solid var(--black);
+      background-color: #FFFFFF;
+      color: var(--black);
+    }
+
+    .option-card.selected .option-letter {
+      background-color: var(--yellow);
+      color: var(--black);
+    }
+
+    .exam-nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 3px dashed var(--black);
+    }
+
+    /* Palette Nomor Soal */
+    .palette-card h3 {
+      font-size: 1rem;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .palette-btn {
+      aspect-ratio: 1;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      border: 3px solid var(--black);
+      box-shadow: var(--shadow-xs);
+      background-color: #FFFFFF;
+      color: var(--black);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .palette-btn:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--black);
+    }
+
+    .palette-btn.answered {
+      background-color: var(--green);
+      color: var(--black);
+    }
+
+    .palette-btn.active {
+      background-color: var(--blue);
+      color: #FFFFFF;
+      outline: 3px solid var(--black);
+      outline-offset: 2px;
+    }
+
+    .palette-legend {
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--black);
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       MODAL KONFIRMASI
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      background-color: #FFFFFF;
+      border: 4px solid var(--black);
+      box-shadow: 8px 8px 0px var(--black);
+      max-width: 440px;
+      width: 100%;
+      padding: 28px;
+      animation: popBounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-box h3 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       HALAMAN HASIL
+       ========================================================================== */
+    .result-hero {
+      text-align: center;
+      padding: 36px 24px;
+      background-color: var(--blue);
+      color: #FFFFFF;
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .score-circle {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 150px;
+      height: 150px;
+      background-color: var(--green);
+      color: var(--black);
+      border: 4px solid var(--black);
+      box-shadow: var(--shadow);
+      margin: 18px auto;
+      animation: popBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .score-circle .score-num {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    .score-circle .score-lbl {
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    @keyframes popBounce {
+      0% { opacity: 0; transform: scale(0.6); }
+      70% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .review-item {
+      border: var(--border-w) solid var(--black);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      margin-bottom: 16px;
+      background-color: #FFFFFF;
+    }
+
+    .review-item.correct { background-color: var(--green-light); }
+    .review-item.wrong { background-color: var(--red-light); }
+    .review-item.empty { background-color: var(--bg-page); }
+
+    .review-explanation {
+      margin-top: 12px;
+      padding: 12px;
+      background-color: #FFFFFF;
+      border: 2.5px solid var(--black);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MARQUEE ATAS -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-content">
+      <span>★ SIMULASI PSIKOTES LAMARAN KERJA</span>
+      <span>★ LATIH LOGIKA, VERBAL &amp; NUMERIK</span>
+      <span>★ FOKUS, TELITI &amp; MANAJEMEN WAKTU</span>
+      <span>★ SIMULASI PSIKOTES LAMARAN KERJA</span>
+      <span>★ LATIH LOGIKA, VERBAL &amp; NUMERIK</span>
+      <span>★ FOKUS, TELITI &amp; MANAJEMEN WAKTU</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- ==================== 1. HALAMAN INTRO ==================== -->
+    <section id="view-intro">
+      <div class="intro-header">
+        <span class="badge">Latihan Mandiri • Edisi Rekrutmen</span>
+        <h1>SIMULASI PSIKOTES<br />LAMARAN KERJA</h1>
+        <p>
+          Uji ketajaman logika, kemampuan verbal, dan kecepatan numerikmu dalam suasana ujian yang realistis. Jawab setiap soal sebelum waktu habis!
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="value" id="intro-total-soal">5</span>
+            <span class="label">Total Soal</span>
+          </div>
+          <div class="stat-box">
+            <span class="value" id="intro-durasi">05:00</span>
+            <span class="label">Durasi Waktu</span>
+          </div>
+          <div class="stat-box">
+            <span class="value">100</span>
+            <span class="label">Skor Maksimal</span>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="participant-name">Nama Peserta (Opsional)</label>
+          <input
+            type="text"
+            id="participant-name"
+            class="input-text"
+            placeholder="Ketik namamu di sini (contoh: Budi Santoso)..."
+            maxlength="50"
+          />
+        </div>
+
+        <button type="button" id="btn-start" class="btn btn-success btn-lg" style="width: 100%;">
+          ▶ MULAI TES SEKARANG
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HALAMAN UJIAN ==================== -->
+    <section id="view-exam" class="hidden">
+      <header class="exam-topbar">
+        <div class="exam-meta">
+          <span class="question-counter" id="exam-counter">Soal 1 dari 5</span>
+          <span class="badge" id="exam-category" style="margin-bottom: 0;">Kategori</span>
+        </div>
+        <div class="timer-box" id="exam-timer">
+          ⏱ 05:00
+        </div>
+        <div class="progress-wrap" aria-label="Progres pengerjaan">
+          <div class="progress-fill" id="exam-progress-fill"></div>
+        </div>
+      </header>
+
+      <div class="exam-layout">
+        <!-- Area Pertanyaan -->
+        <div class="card slide-in" id="question-card">
+          <p class="question-text" id="question-text">Pertanyaan akan tampil di sini.</p>
+          <div class="options-list" id="options-list">
+            <!-- Pilihan A-D dirender oleh JavaScript -->
+          </div>
+
+          <div class="exam-nav-buttons">
+            <button type="button" id="btn-prev" class="btn">← Sebelumnya</button>
+            <button type="button" id="btn-next" class="btn btn-primary">Selanjutnya →</button>
+          </div>
+        </div>
+
+        <!-- Sidebar Palette Navigasi -->
+        <aside class="card palette-card">
+          <h3>Daftar Nomor Soal</h3>
+          <div class="palette-grid" id="palette-grid">
+            <!-- Tombol nomor dirender oleh JavaScript -->
+          </div>
+
+          <div class="palette-legend">
+            <div class="legend-item">
+              <span class="legend-dot" style="background: var(--blue);"></span> Sedang dibuka
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: var(--green);"></span> Sudah dijawab
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #FFFFFF;"></span> Belum dijawab
+            </div>
+          </div>
+
+          <button type="button" id="btn-finish" class="btn btn-success" style="width: 100%;">
+            ✔ SELESAI &amp; KUMPULKAN
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HALAMAN HASIL ==================== -->
+    <section id="view-result" class="hidden">
+      <div class="result-hero">
+        <span class="badge green">Ujian Selesai!</span>
+        <h2 id="result-title">Hasil Psikotes Peserta</h2>
+        <div class="score-circle">
+          <span class="score-num" id="result-score">0</span>
+          <span class="score-lbl">Total Skor</span>
+        </div>
+        <p id="result-subtitle" style="font-weight: 700; font-size: 1.05rem;">
+          Kerja bagus! Cek ringkasan dan pembahasan di bawah.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="stats-grid">
+          <div class="stat-box" style="background: var(--green-light);">
+            <span class="value" id="res-correct">0</span>
+            <span class="label">Benar</span>
+          </div>
+          <div class="stat-box" style="background: var(--red-light);">
+            <span class="value" id="res-wrong">0</span>
+            <span class="label">Salah</span>
+          </div>
+          <div class="stat-box">
+            <span class="value" id="res-empty">0</span>
+            <span class="label">Kosong</span>
+          </div>
+          <div class="stat-box" style="background: var(--blue-light);">
+            <span class="value" id="res-time">00:00</span>
+            <span class="label">Waktu Dipakai</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+          <button type="button" id="btn-retry" class="btn btn-primary btn-lg">
+            ↻ ULANGI TES
+          </button>
+          <button type="button" id="btn-toggle-review" class="btn btn-lg">
+            📋 SEMBUNYIKAN PEMBAHASAN
+          </button>
+        </div>
+      </div>
+
+      <div class="card" id="review-section">
+        <h3 style="margin-bottom: 18px; font-size: 1.3rem;">Pembahasan Jawaban</h3>
+        <div id="review-list">
+          <!-- Pembahasan dirender oleh JavaScript -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL KONFIRMASI SELESAI -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <span class="badge">Konfirmasi</span>
+      <h3 id="modal-title">Yakin ingin mengumpulkan?</h3>
+      <p id="modal-message" style="font-weight: 500;">
+        Pastikan semua soal sudah diperiksa kembali sebelum melihat hasil akhir.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn">Batal</button>
+        <button type="button" id="modal-confirm" class="btn btn-success">Ya, Kumpulkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARQUEE BAWAH -->
+  <footer class="marquee-wrap footer-marquee" aria-hidden="true">
+    <div class="marquee-content">
+      <span>⚡ PERSIAPAN MATANG = PELUANG LEBIH BESAR</span>
+      <span>⚡ CEK KEMBALI JAWABAN SEBELUM WAKTU HABIS</span>
+      <span>⚡ SIMULASI PSIKOTES LAMARAN KERJA</span>
+      <span>⚡ PERSIAPAN MATANG = PELUANG LEBIH BESAR</span>
+      <span>⚡ CEK KEMBALI JAWABAN SEBELUM WAKTU HABIS</span>
+      <span>⚡ SIMULASI PSIKOTES LAMARAN KERJA</span>
+    </div>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       PENGATURAN & BANK SOAL (MUDAH DIEDIT)
+       ==========================================================================
+       Petunjuk edit:
+       - Ubah DURASI_DETIK untuk mengatur lama waktu ujian (dalam detik).
+       - Tambah, ubah, atau hapus objek soal di dalam array `bankSoal`.
+       - `jawabanBenar` menggunakan indeks berbasis 0:
+         0 = A, 1 = B, 2 = C, 3 = D
+       ========================================================================== */
+    const DURASI_DETIK = 300; // 300 detik = 5 menit
+
+    const bankSoal = [
+      {
+        id: 1,
+        kategori: "Deret Angka",
+        pertanyaan: "Tentukan angka berikutnya dari pola deret berikut: 2, 6, 12, 20, 30, ...",
+        pilihan: ["38", "40", "42", "44"],
+        jawabanBenar: 2, // Indeks 2 = "42"
+        pembahasan: "Selisih antar angka bertambah +2 setiap langkah (+4, +6, +8, +10, maka berikutnya +12). Jadi 30 + 12 = 42."
+      },
+      {
+        id: 2,
+        kategori: "Sinonim",
+        pertanyaan: "Pilih kata yang memiliki persamaan makna (sinonim) paling tepat dengan kata: \"AKURAT\"",
+        pilihan: ["Cepat", "Tepat", "Besar", "Lama"],
+        jawabanBenar: 1, // Indeks 1 = "Tepat"
+        pembahasan: "Akurat berarti teliti, saksama, atau benar-benar tepat tanpa kesalahan."
+      },
+      {
+        id: 3,
+        kategori: "Antonim",
+        pertanyaan: "Pilih kata yang memiliki lawan makna (antonim) paling tepat dengan kata: \"EKSPANSIF\"",
+        pilihan: ["Meluas", "Menyempit", "Terbuka", "Aktif"],
+        jawabanBenar: 1, // Indeks 1 = "Menyempit"
+        pembahasan: "Ekspansif berarti bersifat meluas atau berkembang keluar, sehingga lawan katanya adalah menyempit."
+      },
+      {
+        id: 4,
+        kategori: "Logika Silogisme",
+        pertanyaan: "Semua karyawan divisi IT menguasai bahasa Inggris. Sebagian karyawan divisi IT hobi bermain catur. Kesimpulan yang paling tepat adalah...",
+        pilihan: [
+          "Semua yang hobi bermain catur adalah karyawan divisi IT.",
+          "Sebagian karyawan divisi IT tidak menguasai bahasa Inggris.",
+          "Sebagian yang hobi bermain catur menguasai bahasa Inggris.",
+          "Tidak ada karyawan divisi IT yang hobi bermain catur."
+        ],
+        jawabanBenar: 2, // Indeks 2 = C
+        pembahasan: "Karena seluruh anggota divisi IT menguasai bahasa Inggris dan sebagian dari mereka hobi bermain catur, maka pasti ada sebagian penghobi catur yang menguasai bahasa Inggris."
+      },
+      {
+        id: 5,
+        kategori: "Deret Angka",
+        pertanyaan: "Berapakah angka yang hilang pada deret berikut: 80, 40, 20, 10, ...",
+        pilihan: ["8", "6", "5", "4"],
+        jawabanBenar: 2, // Indeks 2 = "5"
+        pembahasan: "Setiap angka dibagi 2 dari angka sebelumnya (80 ÷ 2 = 40, 40 ÷ 2 = 20, 20 ÷ 2 = 10, maka 10 ÷ 2 = 5)."
+      }
+    ];
+
+    /* ==========================================================================
+       STATE APLIKASI
+       ========================================================================== */
+    const HURUF_OPSI = ["A", "B", "C", "D"];
+    let state = {
+      namaPeserta: "Peserta",
+      indexAktif: 0,
+      jawabanUser: new Array(bankSoal.length).fill(null),
+      sisaDetik: DURASI_DETIK,
+      timerId: null,
+      sudahSelesai: false
+    };
+
+    /* ==========================================================================
+       REFERENSI ELEMEN DOM
+       ========================================================================== */
+    const viewIntro = document.getElementById("view-intro");
+    const viewExam = document.getElementById("view-exam");
+    const viewResult = document.getElementById("view-result");
+
+    const introTotalSoal = document.getElementById("intro-total-soal");
+    const introDurasi = document.getElementById("intro-durasi");
+    const inputName = document.getElementById("participant-name");
+    const btnStart = document.getElementById("btn-start");
+
+    const examCounter = document.getElementById("exam-counter");
+    const examCategory = document.getElementById("exam-category");
+    const examTimer = document.getElementById("exam-timer");
+    const examProgressFill = document.getElementById("exam-progress-fill");
+    const questionCard = document.getElementById("question-card");
+    const questionText = document.getElementById("question-text");
+    const optionsList = document.getElementById("options-list");
+    const paletteGrid = document.getElementById("palette-grid");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const btnFinish = document.getElementById("btn-finish");
+
+    const confirmModal = document.getElementById("confirm-modal");
+    const modalMessage = document.getElementById("modal-message");
+    const modalCancel = document.getElementById("modal-cancel");
+    const modalConfirm = document.getElementById("modal-confirm");
+
+    const resultTitle = document.getElementById("result-title");
+    const resultScore = document.getElementById("result-score");
+    const resultSubtitle = document.getElementById("result-subtitle");
+    const resCorrect = document.getElementById("res-correct");
+    const resWrong = document.getElementById("res-wrong");
+    const resEmpty = document.getElementById("res-empty");
+    const resTime = document.getElementById("res-time");
+    const btnRetry = document.getElementById("btn-retry");
+    const btnToggleReview = document.getElementById("btn-toggle-review");
+    const reviewSection = document.getElementById("review-section");
+    const reviewList = document.getElementById("review-list");
+
+    /* ==========================================================================
+       FUNGSI BANTU
+       ========================================================================== */
+    function formatWaktu(totalDetik) {
+      const m = Math.floor(totalDetik / 60);
+      const s = totalDetik % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function tampilkanHalaman(halaman) {
+      viewIntro.classList.add("hidden");
+      viewExam.classList.add("hidden");
+      viewResult.classList.add("hidden");
+      halaman.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ==========================================================================
+       INISIALISASI HALAMAN AWAL
+       ========================================================================== */
+    introTotalSoal.textContent = bankSoal.length;
+    introDurasi.textContent = formatWaktu(DURASI_DETIK);
+
+    function mulaiTes() {
+      const nama = inputName.value.trim();
+      state.namaPeserta = nama.length > 0 ? nama : "Peserta";
+      state.indexAktif = 0;
+      state.jawabanUser = new Array(bankSoal.length).fill(null);
+      state.sisaDetik = DURASI_DETIK;
+      state.sudahSelesai = false;
+
+      if (state.timerId) clearInterval(state.timerId);
+      updateTampilanTimer();
+      state.timerId = setInterval(() => {
+        state.sisaDetik--;
+        updateTampilanTimer();
+        if (state.sisaDetik <= 0) {
+          clearInterval(state.timerId);
+          selesaikanUjian(true);
+        }
+      }, 1000);
+
+      renderSoal();
+      renderPalette();
+      tampilkanHalaman(viewExam);
+    }
+
+    function updateTampilanTimer() {
+      examTimer.textContent = `⏱ ${formatWaktu(Math.max(0, state.sisaDetik))}`;
+      if (state.sisaDetik <= 30) {
+        examTimer.classList.add("warning");
+      } else {
+        examTimer.classList.remove("warning");
+      }
+    }
+
+    /* ==========================================================================
+       RENDER SOAL & NAVIGASI
+       ========================================================================== */
+    function renderSoal() {
+      const soal = bankSoal[state.indexAktif];
+      examCounter.textContent = `Soal ${state.indexAktif + 1} dari ${bankSoal.length}`;
+      examCategory.textContent = soal.kategori;
+      questionText.textContent = soal.pertanyaan;
+
+      // Reset animasi kartu
+      questionCard.classList.remove("slide-in");
+      void questionCard.offsetWidth;
+      questionCard.classList.add("slide-in");
+
+      // Render opsi jawaban
+      optionsList.innerHTML = "";
+      soal.pilihan.forEach((teksOpsi, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+        if (state.jawabanUser[state.indexAktif] === idx) {
+          btn.classList.add("selected");
+        }
+        btn.innerHTML = `
+          <span class="option-letter">${HURUF_OPSI[idx]}</span>
+          <span>${teksOpsi}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.jawabanUser[state.indexAktif] = idx;
+          renderSoal();
+          renderPalette();
+        });
+        optionsList.appendChild(btn);
+      });
+
+      // Update tombol Sebelumnya / Selanjutnya
+      btnPrev.disabled = state.indexAktif === 0;
+      if (state.indexAktif === bankSoal.length - 1) {
+        btnNext.textContent = "Tinjau Selesai ✔";
+        btnNext.classList.remove("btn-primary");
+        btnNext.classList.add("btn-success");
+      } else {
+        btnNext.textContent = "Selanjutnya →";
+        btnNext.classList.add("btn-primary");
+        btnNext.classList.remove("btn-success");
+      }
+
+      // Update Progress Bar berdasarkan jumlah soal yang sudah dijawab
+      const jumlahTerjawab = state.jawabanUser.filter((j) => j !== null).length;
+      const persen = Math.round((jumlahTerjawab / bankSoal.length) * 100);
+      examProgressFill.style.width = `${persen}%`;
+    }
+
+    function renderPalette() {
+      paletteGrid.innerHTML = "";
+      bankSoal.forEach((_, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "palette-btn";
+        btn.textContent = idx + 1;
+        if (state.jawabanUser[idx] !== null) btn.classList.add("answered");
+        if (idx === state.indexAktif) btn.classList.add("active");
+        btn.addEventListener("click", () => {
+          state.indexAktif = idx;
+          renderSoal();
+          renderPalette();
+        });
+        paletteGrid.appendChild(btn);
+      });
+    }
+
+    /* ==========================================================================
+       MODAL KONFIRMASI & PENYELESAIAN UJIAN
+       ========================================================================== */
+    function bukaModalKonfirmasi() {
+      const jumlahKosong = state.jawabanUser.filter((j) => j === null).length;
+      if (jumlahKosong > 0) {
+        modalMessage.textContent = `Masih ada ${jumlahKosong} soal yang belum dijawab. Yakin ingin tetap mengumpulkan sekarang?`;
+      } else {
+        modalMessage.textContent = "Semua soal sudah kamu jawab. Siap melihat skor dan pembahasannya?";
+      }
+      confirmModal.classList.remove("hidden");
+    }
+
+    function selesaikanUjian(otomatis = false) {
+      if (state.sudahSelesai) return;
+      state.sudahSelesai = true;
+      clearInterval(state.timerId);
+      confirmModal.classList.add("hidden");
+
+      const waktuTerpakai = DURASI_DETIK - Math.max(0, state.sisaDetik);
+      let benar = 0;
+      let salah = 0;
+      let kosong = 0;
+
+      reviewList.innerHTML = "";
+
+      bankSoal.forEach((soal, idx) => {
+        const jUser = state.jawabanUser[idx];
+        let statusClass = "empty";
+        let badgeHtml = `<span class="badge">Kosong</span>`;
+
+        if (jUser === null) {
+          kosong++;
+        } else if (jUser === soal.jawabanBenar) {
+          benar++;
+          statusClass = "correct";
+          badgeHtml = `<span class="badge green">Benar</span>`;
+        } else {
+          salah++;
+          statusClass = "wrong";
+          badgeHtml = `<span class="badge red">Salah</span>`;
+        }
+
+        const item = document.createElement("div");
+        item.className = `review-item ${statusClass}`;
+        item.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <strong>Soal ${idx + 1} (${soal.kategori})</strong>
+            ${badgeHtml}
+          </div>
+          <p style="font-weight:700; margin-bottom:8px;">${soal.pertanyaan}</p>
+          <p style="font-size:0.95rem;">
+            Jawabanmu: <strong>${jUser !== null ? `${HURUF_OPSI[jUser]}. ${soal.pilihan[jUser]}` : "- Tidak dijawab -"}</strong><br />
+            Kunci Jawaban: <strong>${HURUF_OPSI[soal.jawabanBenar]}. ${soal.pilihan[soal.jawabanBenar]}</strong>
+          </p>
+          <div class="review-explanation">
+            <strong>Pembahasan:</strong> ${soal.pembahasan}
+          </div>
+        `;
+        reviewList.appendChild(item);
+      });
+
+      const skor = Math.round((benar / bankSoal.length) * 100);
+      resultTitle.textContent = `Hasil Tes: ${state.namaPeserta}`;
+      resultScore.textContent = skor;
+      resCorrect.textContent = benar;
+      resWrong.textContent = salah;
+      resEmpty.textContent = kosong;
+      resTime.textContent = formatWaktu(waktuTerpakai);
+
+      if (otomatis) {
+        resultSubtitle.textContent = "Waktu habis! Jawabanmu telah dikumpulkan secara otomatis.";
+      } else if (skor >= 80) {
+        resultSubtitle.textContent = "Luar biasa! Performamu sangat tajam dan siap menghadapi tes kerja.";
+      } else if (skor >= 60) {
+        resultSubtitle.textContent = "Cukup bagus! Pelajari pembahasan di bawah untuk meningkatkan skor.";
+      } else {
+        resultSubtitle.textContent = "Jangan berkecil hati, terus berlatih agar makin terbiasa dengan pola soal!";
+      }
+
+      reviewSection.classList.remove("hidden");
+      btnToggleReview.textContent = "📋 SEMBUNYIKAN PEMBAHASAN";
+      tampilkanHalaman(viewResult);
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS
+       ========================================================================== */
+    btnStart.addEventListener("click", mulaiTes);
+
+    btnPrev.addEventListener("click", () => {
+      if (state.indexAktif > 0) {
+        state.indexAktif--;
+        renderSoal();
+        renderPalette();
+      }
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (state.indexAktif < bankSoal.length - 1) {
+        state.indexAktif++;
+        renderSoal();
+        renderPalette();
+      } else {
+        bukaModalKonfirmasi();
+      }
+    });
+
+    btnFinish.addEventListener("click", bukaModalKonfirmasi);
+    modalCancel.addEventListener("click", () => confirmModal.classList.add("hidden"));
+    modalConfirm.addEventListener("click", () => selesaikanUjian(false));
+
+    btnRetry.addEventListener("click", () => {
+      tampilkanHalaman(viewIntro);
+    });
+
+    btnToggleReview.addEventListener("click", () => {
+      const isHidden = reviewSection.classList.toggle("hidden");
+      btnToggleReview.textContent = isHidden
+        ? "📋 LIHAT PEMBAHASAN"
+        : "📋 SEMBUNYIKAN PEMBAHASAN";
+    });
+  </script>
+</body>
+</html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<html>
+<head>
+<html>
+<html>
+
+</html>
+</html>
+</head>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
+</html>
